@@ -1,5 +1,5 @@
 from uuid import uuid4, UUID
-from sqlalchemy import String, ForeignKey, ForeignKeyConstraint, UniqueConstraint, CheckConstraint, DateTime, func, JSON
+from sqlalchemy import String, ForeignKey, ForeignKeyConstraint, UniqueConstraint, CheckConstraint, DateTime, func, JSON, Text
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 from sqlalchemy.types import Uuid
 
@@ -38,3 +38,9 @@ class AgentVersion(Base):
     snapshot: Mapped[dict] = mapped_column(JSON)
     created_at = mapped_column(DateTime(timezone=True), server_default=func.now(), nullable=False)
     __table_args__ = (ForeignKeyConstraint(["workspace_id", "agent_id"], ["nexus_agents.workspace_id", "nexus_agents.id"], ondelete="CASCADE"),)
+
+class ProviderConnection(Base):
+    __tablename__ = "nexus_provider_connections"
+    workspace_id: Mapped[UUID] = mapped_column(ForeignKey("nexus_workspaces.id", ondelete="CASCADE"), primary_key=True)
+    provider: Mapped[str] = mapped_column(String(32), primary_key=True)
+    ciphertext: Mapped[str] = mapped_column(Text)

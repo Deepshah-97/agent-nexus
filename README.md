@@ -77,3 +77,7 @@ Run locally with Python 3.12: cd backend, create a virtual environment, install 
 ### Phase 2.2 registry
 
 Backend development branch includes workspace creation/listing and versioned draft CRUD scoped to verified user membership. JWT verification supports ES256/RS256 Supabase signing keys only; legacy HS256 is deliberately rejected. Configure DATABASE_URL and SUPABASE_URL privately. Run alembic upgrade head only against a reviewed target database; never run downgrade on live data. CI uses disposable PostgreSQL. Migration enables RLS with no public policies; owner-role CI is not evidence of production RLS enforcement. Production runtime role and grants/policies must be provisioned before deployment. No live execution, credentials, or frontend auth yet.
+
+### Phase 2.3 provider vault
+
+Owner-only Groq credential storage, replacement, deletion and explicit model-list connectivity test. Generate CREDENTIAL_ENCRYPTION_KEY privately with python -c 'from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())' and set it in backend hosting secrets. Keep a secure backup; loss prevents decryption. Never commit it. Credentials are encrypted with workspace/provider binding. No chat completion or real provider calls in CI. Do not enable public traffic until runtime DB privileges, abuse limits, TLS, and live integration tests are complete.

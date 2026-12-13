@@ -5,7 +5,7 @@ client = TestClient(app)
 
 def test_health():
     assert client.get("/health").json() == {
-        "status": "ok", "service": "agent-nexus", "phase": "2.2"}
+        "status": "ok", "service": "agent-nexus", "phase": "2.3"}
 
 def test_no_fake_capabilities():
     data = client.get("/v1/capabilities").json()

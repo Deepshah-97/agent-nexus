@@ -19,3 +19,7 @@ Decision: dedicated Supabase PostgreSQL and Supabase Auth; Groq is the first BYO
 5. Add encrypted BYOK vault and Groq adapter; test using an authorized key and explicit model ID.
 
 No database migration, provider call or hosting deployment has been performed.
+
+## Phase 2.3 vault decisions
+
+Fernet authenticated encryption with workspace/provider binding, one credential per provider per workspace, owner-only operations, explicit model-list test (not a completion). Replacing credentials is supported; encryption master-key rotation procedure remains pending. Fixed Groq origin, no user supplied URLs, no redirect following, generic errors. Validation responses suppress input. Production rate limits and DB least-privilege role remain mandatory before deployment. CI mocks provider calls. No real key required.

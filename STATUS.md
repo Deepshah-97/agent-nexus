@@ -2,9 +2,9 @@
 
 Updated: 2026-12-13
 Branch: feat/phase2-platform-foundation
-Current phase: **Phase 2.2 — Workspace and agent registry**
+Current phase: **Phase 2.3 — Provider credential vault**
 
-Phase 1 Pages preview reported accessible by owner. Phase 2.1 adds FastAPI health and capability endpoints, environment settings, explicit CORS and backend CI. Supabase and Groq accounts are ready per owner; neither is connected. Phase 2.1 CI passed (49106447975). Phase 2.2 adds PostgreSQL migration, asymmetric Supabase JWT validation, workspace membership checks, draft CRUD and immutable version snapshots, with PostgreSQL CI and negative authorization tests. New CI pending. Actual Supabase migration, least-privilege runtime database role, auth UI, encrypted BYOK and Groq remain pending. See docs/platform-foundation.md for exact next tasks. No paid services or RecruitAI changes.
+Phase 1 Pages preview reported accessible by owner. Phase 2.1 adds FastAPI health and capability endpoints, environment settings, explicit CORS and backend CI. Supabase and Groq accounts are ready per owner; neither is connected. Phase 2.1 CI passed (49106447975). Phase 2.2 adds PostgreSQL migration, asymmetric Supabase JWT validation, workspace membership checks, draft CRUD and immutable version snapshots, with PostgreSQL CI and negative authorization tests. Phase 2.2 PostgreSQL migration and authorization CI passed (49106955303). Phase 2.3 adds encrypted workspace-bound Groq credentials, owner-only store/replace/test/delete, fixed HTTPS model-list endpoint, sanitized validation errors, and mocked provider tests. New CI pending. Actual Supabase migration, least-privilege runtime database role, auth UI, production vault configuration and real Groq connectivity remain pending. See docs/platform-foundation.md for exact next tasks. No paid services or RecruitAI changes.
 
 ## Completed code (automated CI verified)
 
