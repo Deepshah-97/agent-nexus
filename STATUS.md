@@ -36,7 +36,8 @@ AGENT_NEXUS_BUILD_SPEC.md, README.md, STATUS.md, docs/architecture.md, .gitignor
 
 ## Tests and verification
 
-- **Initial commit:** tests and production build not yet run. See the GitHub Actions Frontend CI run for results once pushed.
+- **First CI run PASSED:** GitHub Actions run 49102877431 completed successfully on 2026-12-13. 2 test files passed, 7 tests passed; production Vite build passed.
+- Initial build generated a 970.94 kB minified JavaScript bundle and warned about large chunks. Optimized the icon import list in the next commit; final re-run is pending.
 - No backend, third-party integration, browser acceptance or deployed environment has been tested.
 - Manual desktop/mobile design review remains open.
 
@@ -52,7 +53,7 @@ AGENT_NEXUS_BUILD_SPEC.md, README.md, STATUS.md, docs/architecture.md, .gitignor
 
 ## Pending functionality
 
-- CI/build verification and fixing any defects.
+- Re-run CI after icon bundle optimization; assess JavaScript bundle size and warnings.
 - Full keyboard/mobile QA, contrast testing, and design review.
 - Backend security/authentication, tenancy, persistence and secret management (Phase 2).
 - First actual Website Intelligence agent (Phase 3), then remaining planned services.

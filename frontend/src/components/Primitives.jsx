@@ -1,8 +1,9 @@
 import React from "react";
-import * as Lucide from "lucide-react";
+import { Activity, AlertCircle, ArrowLeft, ArrowRight, ArrowUp, ArrowUpRight, AudioLines, Blocks, BookOpen, Bot, Boxes, Braces, Cable, ChartColumnIncreasing, ChartNoAxesColumnIncreasing, Check, CheckCircle2, ChevronDown, ChevronRight, ChevronsUpDown, Circle, CircleHelp, Clock3, Code2, Compass, Copy, Eye, FilePenLine, FileScan, FlaskConical, Globe2, HardDrive, Inbox, Info, KeyRound, Laptop, LayoutDashboard, Lightbulb, Lock, LockKeyhole, Mail, Menu, MessageCircle, MessagesSquare, Mic, Orbit, PanelLeft, PanelRight, Pencil, PhoneCall, Plus, RotateCcw, Save, ScrollText, Search, SearchX, Send, Server, Settings2, Shield, ShieldAlert, ShieldCheck, SlidersHorizontal, Smartphone, Sparkles, Trash2, TriangleAlert, UserRound, Webhook, Workflow, X } from "lucide-react";
+const ICONS = { Activity, AlertCircle, ArrowLeft, ArrowRight, ArrowUp, ArrowUpRight, AudioLines, Blocks, BookOpen, Bot, Boxes, Braces, Cable, ChartColumnIncreasing, ChartNoAxesColumnIncreasing, Check, CheckCircle2, ChevronDown, ChevronRight, ChevronsUpDown, Circle, CircleHelp, Clock3, Code2, Compass, Copy, Eye, FilePenLine, FileScan, FlaskConical, Globe2, HardDrive, Inbox, Info, KeyRound, Laptop, LayoutDashboard, Lightbulb, Lock, LockKeyhole, Mail, Menu, MessageCircle, MessagesSquare, Mic, Orbit, PanelLeft, PanelRight, Pencil, PhoneCall, Plus, RotateCcw, Save, ScrollText, Search, SearchX, Send, Server, Settings2, Shield, ShieldAlert, ShieldCheck, SlidersHorizontal, Smartphone, Sparkles, Trash2, TriangleAlert, UserRound, Webhook, Workflow, X };
 
 export function Icon({ name, size = 18, strokeWidth = 1.8, ...props }) {
-  const Element = Lucide[name] || Lucide.Circle;
+  const Element = ICONS[name] || Circle;
   return <Element size={size} strokeWidth={strokeWidth} aria-hidden="true" {...props} />;
 }
 
