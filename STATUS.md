@@ -4,7 +4,7 @@ Updated: 2026-12-13
 Branch: feat/phase1-workspace-foundation
 Current phase: **Phase 1 — Dashboard and UI Foundation**
 
-## Completed code (pending CI verification)
+## Completed code (automated CI verified)
 
 - Bootstrapped public AgentNexus repository separately from RecruitAI.
 - Created a Vite/React frontend using a reusable primitives library and shared dark UI styles.
@@ -36,8 +36,9 @@ AGENT_NEXUS_BUILD_SPEC.md, README.md, STATUS.md, docs/architecture.md, .gitignor
 
 ## Tests and verification
 
-- **First CI run PASSED:** GitHub Actions run 49102877431 completed successfully on 2026-12-13. 2 test files passed, 7 tests passed; production Vite build passed.
-- Initial build generated a 970.94 kB minified JavaScript bundle and warned about large chunks. Optimized the icon import list in the next commit; final re-run is pending.
+- **Latest CI run PASSED:** GitHub Actions [run 49102981196](https://github.com/Deepshah-97/agent-nexus/actions/runs/49102981196) completed successfully on 2026-12-13. **2 test files passed; 7 of 7 tests passed; Vite production build succeeded.**
+- Bundle after tree-shaking icon imports: **220.87 kB JavaScript (65.94 kB gzip)** and **32.26 kB CSS (8.20 kB gzip)**. Initial JavaScript was 970.94 kB; optimization removed the >500 kB chunk warning.
+- Earlier baseline [run 49102877431](https://github.com/Deepshah-97/agent-nexus/actions/runs/49102877431) also passed its 7 tests and production build.
 - No backend, third-party integration, browser acceptance or deployed environment has been tested.
 - Manual desktop/mobile design review remains open.
 
@@ -53,14 +54,14 @@ AGENT_NEXUS_BUILD_SPEC.md, README.md, STATUS.md, docs/architecture.md, .gitignor
 
 ## Pending functionality
 
-- Re-run CI after icon bundle optimization; assess JavaScript bundle size and warnings.
+- CI and bundle-size optimization are complete; broader browser/device and accessibility verification remain.
 - Full keyboard/mobile QA, contrast testing, and design review.
 - Backend security/authentication, tenancy, persistence and secret management (Phase 2).
 - First actual Website Intelligence agent (Phase 3), then remaining planned services.
 
 ## Exact next development tasks
 
-1. Confirm GitHub Actions Frontend CI install, unit tests and production build pass.
+1. CI already passes; perform manual usability and visual regression testing in desktop and mobile browsers.
 2. Review the frontend in Chrome and a mobile viewport; test every route, editor section, draft lifecycle and widget positioning.
 3. Add a committed package-lock.json, then switch CI to npm ci.
 4. Split large page composition out of App.jsx as features expand; add browser end-to-end tests.
