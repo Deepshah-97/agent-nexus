@@ -85,3 +85,7 @@ Owner-only Groq credential storage, replacement, deletion and explicit model-lis
 ### Phase 2.4 text playground
 
 Authenticated workspace owners can call POST /v1/workspaces/{workspace_id}/agents/{agent_id}/playground with a message. Uses stored Groq credential and explicit draft model; no crawling/RAG/tools. Disabled by default (EXECUTION_ENABLED=false). Limits: 5 admitted calls/minute, 50/rolling day, one recent running call per workspace, 8000 input characters and 512 completion tokens. History stores metadata only; provider-reported tokens may be null. Stale running rows need reconciliation; no automatic retry. Mocked CI only. Do not expose publicly until broader abuse safeguards and least-privilege database role are verified.
+
+### Phase 2.5 admin policies
+
+Set SUPER_ADMIN_USER_ID to the owner's verified Supabase user UUID in backend secrets. Unset means no admin. The Admin Control Center route is locked until VITE_API_URL and a verified administrator session are configured. Service policies default disabled and are stored in PostgreSQL with revision checks and audit history. Admin sets default provider/model and approved alternatives; users supply their own credentials; no fallback. Groq is the only implemented adapter; Gemini/OpenAI settings can be prepared but execution fails closed until adapters exist. Per-workspace per-service minute/day/concurrency limits and token/temperature/timeout settings are enforced at execution admission. Full frontend auth and model picker remain pending. No real credentials or deployment changes.

@@ -51,8 +51,25 @@ class Execution(Base):
     workspace_id: Mapped[UUID] = mapped_column(ForeignKey("nexus_workspaces.id", ondelete="CASCADE"))
     agent_id: Mapped[UUID] = mapped_column(Uuid)
     agent_version: Mapped[int]
+    service: Mapped[str] = mapped_column(String(80))
     model: Mapped[str] = mapped_column(String(100))
     status: Mapped[str] = mapped_column(String(16))
     total_tokens: Mapped[int | None]
     created_at = mapped_column(DateTime(timezone=True), server_default=func.now(), nullable=False)
     __table_args__ = (Index("ix_nexus_executions_workspace_created", "workspace_id", "created_at"),)
+
+class ServicePolicy(Base):
+    __tablename__="nexus_service_policies"
+    service: Mapped[str]=mapped_column(String(80),primary_key=True)
+    version: Mapped[int]
+    settings: Mapped[dict]=mapped_column(JSON)
+
+class PolicyAudit(Base):
+    __tablename__="nexus_policy_audit"
+    id: Mapped[UUID]=mapped_column(Uuid,primary_key=True,default=uuid4)
+    service: Mapped[str]=mapped_column(String(80))
+    actor: Mapped[UUID]=mapped_column(Uuid)
+    version: Mapped[int]
+    before: Mapped[dict]=mapped_column(JSON)
+    after: Mapped[dict]=mapped_column(JSON)
+    created_at=mapped_column(DateTime(timezone=True),server_default=func.now(),nullable=False)

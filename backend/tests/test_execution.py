@@ -9,6 +9,8 @@ def test_execution_limits_and_isolation(registry, monkeypatch):
     settings = get_settings()
     monkeypatch.setattr(settings, "credential_encryption_key", SecretStr(Fernet.generate_key().decode()))
     monkeypatch.setattr(settings, "execution_enabled", False)
+    monkeypatch.setattr(settings, "super_admin_user_id", str(first))
+    assert client.put("/v1/admin/services/website", json={"expected_version":0,"policy":{"enabled":True,"model":"mock-model","max_tokens":128}}).status_code == 200
     w = client.post("/v1/workspaces", json={"name":"Execution test"}).json()["id"]
     root = f"/v1/workspaces/{w}"
     a = client.post(root+"/agents", json={"name":"Test", "service":"website-intelligence",
@@ -18,7 +20,8 @@ def test_execution_limits_and_isolation(registry, monkeypatch):
     monkeypatch.setattr(settings, "execution_enabled", True)
     assert client.post(path,json={"message":"hello"}).status_code == 409
     assert client.put(root+"/providers/groq",json={"api_key":"fake-test-key-only"}).status_code == 200
-    def fake(key,model,instructions,message):
+    def fake(key,model,instructions,message,max_tokens,temperature,timeout):
+        assert max_tokens == 128
         assert key == "fake-test-key-only" and model == "mock-model"
         return "mock reply", 17
     monkeypatch.setattr("app.execution.groq_complete",fake)

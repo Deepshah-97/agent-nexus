@@ -10,6 +10,7 @@ from app.api import User, DB, agent_row, membership
 from app.models import Workspace, ProviderConnection, Execution
 from app.providers import unseal
 from app.core.config import get_settings
+from app.admin import current_policy, effective_model, service_id
 
 router = APIRouter(prefix="/v1/workspaces/{workspace_id}")
 
@@ -17,14 +18,14 @@ class RunInput(BaseModel):
     model_config = ConfigDict(extra="forbid")
     message: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=8000)]
 
-def groq_complete(key, model, instructions, message):
+def groq_complete(key, model, instructions, message, max_tokens, temperature, timeout):
     try:
-        with httpx.Client(timeout=httpx.Timeout(20, connect=5), follow_redirects=False, trust_env=False) as client:
+        with httpx.Client(timeout=httpx.Timeout(timeout, connect=5), follow_redirects=False, trust_env=False) as client:
             r = client.post("https://api.groq.com/openai/v1/chat/completions",
                 headers={"Authorization": "Bearer " + key},
                 json={"model":model, "messages":[{"role":"system","content":instructions},
-                    {"role":"user","content":message}], "max_completion_tokens":512,
-                    "temperature":0.2, "stream":False})
+                    {"role":"user","content":message}], "max_completion_tokens":max_tokens,
+                    "temperature":temperature, "stream":False})
         if r.status_code == 429:
             raise HTTPException(429, "Provider rate limit reached")
         r.raise_for_status()
@@ -47,30 +48,30 @@ def execute(workspace_id: UUID, agent_id: UUID, data: RunInput, user: User, db: 
     # Serialize admission per workspace across backend processes.
     db.scalar(select(Workspace).where(Workspace.id == workspace_id).with_for_update())
     row = agent_row(db, workspace_id, agent_id)
-    model = row.configuration.get("model", "").strip()
-    if not model:
-        raise HTTPException(422, "Configure a Groq model first")
+    service = service_id(row.service)
+    policy = current_policy(db, service)
+    provider, model = effective_model(policy, row.configuration)
     connection = db.get(ProviderConnection, (workspace_id, "groq"))
     if connection is None:
         raise HTTPException(409, "Connect Groq first")
     key = unseal(workspace_id, "groq", connection.ciphertext)
     now = datetime.now(timezone.utc)
-    recent = select(func.count()).select_from(Execution).where(Execution.workspace_id == workspace_id)
-    if db.scalar(recent.where(Execution.created_at >= now-timedelta(minutes=1))) >= 5:
-        raise HTTPException(429, "Workspace minute limit reached")
-    if db.scalar(recent.where(Execution.created_at >= now-timedelta(days=1))) >= 50:
-        raise HTTPException(429, "Workspace daily limit reached")
-    if db.scalar(recent.where(Execution.status == "running", Execution.created_at >= now-timedelta(minutes=5))):
-        raise HTTPException(429, "Workspace execution already running")
+    recent = select(func.count()).select_from(Execution).where(Execution.workspace_id == workspace_id, Execution.service == service)
+    if db.scalar(recent.where(Execution.created_at >= now-timedelta(minutes=1))) >= policy.rpm:
+        raise HTTPException(429, "Service minute limit reached")
+    if db.scalar(recent.where(Execution.created_at >= now-timedelta(days=1))) >= policy.daily:
+        raise HTTPException(429, "Service daily limit reached")
+    if db.scalar(recent.where(Execution.status == "running", Execution.created_at >= now-timedelta(minutes=5))) >= policy.concurrent:
+        raise HTTPException(429, "Service concurrency limit reached")
     record = Execution(workspace_id=workspace_id, agent_id=agent_id, agent_version=row.version,
-                       model=model, status="running")
-    instructions = row.configuration.get("instructions", "")
+                       model=model, service=service, status="running")
+    instructions = policy.instructions + "\n\n" + row.configuration.get("instructions", "")
     db.add(record)
     db.flush()
     execution_id = record.id
     db.commit()
     try:
-        content, tokens = groq_complete(key, model, instructions, data.message)
+        content, tokens = groq_complete(key, model, instructions, data.message, policy.max_tokens, policy.temperature, policy.timeout)
     except HTTPException:
         saved = db.get(Execution, execution_id)
         if saved:
