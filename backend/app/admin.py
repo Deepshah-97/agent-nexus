@@ -8,6 +8,7 @@ from sqlalchemy.dialects.postgresql import insert
 from app.api import User, DB
 from app.core.config import get_settings
 from app.models import ServicePolicy, PolicyAudit
+from app.admin_roles import require_role
 
 SERVICES = ("website","knowledge","document","json","validation","analytics",
             "voice","speech","email","workflow","phone","custom")
@@ -50,14 +51,6 @@ def service_id(value):
         raise HTTPException(404,"Unknown service")
     return value
 
-def require_admin(user):
-    try:
-        allowed = UUID(get_settings().super_admin_user_id)
-    except (ValueError,TypeError):
-        raise HTTPException(403,"Admin access unavailable") from None
-    if user != allowed:
-        raise HTTPException(403,"Admin access required")
-
 def current_policy(db, service):
     row = db.get(ServicePolicy, service_id(service))
     return Policy.model_validate(row.settings) if row else Policy()
@@ -74,9 +67,9 @@ def effective_model(policy, config):
     return provider,model
 
 @router.get("/admin/session")
-def admin_session(user: User):
-    require_admin(user)
-    return {"authorized":True}
+def admin_session(user: User, db: DB):
+    role=require_role(db,user,{"super_admin","admin","support","analyst"})
+    return {"authorized":True,"role":role}
 
 @router.get("/service-policies")
 def policies(user: User, db: DB):
@@ -84,13 +77,13 @@ def policies(user: User, db: DB):
 
 @router.get("/admin/services")
 def admin_services(user: User, db: DB):
-    require_admin(user)
+    require_role(db,user,{"super_admin","admin","support","analyst"})
     return [{"service":s,"version":row.version if (row:=db.get(ServicePolicy,s)) else 0,
              "policy":Policy.model_validate(row.settings).model_dump() if row else Policy().model_dump()} for s in SERVICES]
 
 @router.put("/admin/services/{service}")
 def update_service(service: str, data: Update, user: User, db: DB):
-    require_admin(user)
+    require_role(db,user,{"super_admin","admin"})
     service = service_id(service)
     db.execute(insert(ServicePolicy).values(service=service,version=0,settings=Policy().model_dump())
                .on_conflict_do_nothing(index_elements=["service"]))
@@ -107,6 +100,6 @@ def update_service(service: str, data: Update, user: User, db: DB):
 
 @router.get("/admin/audit")
 def audit(user: User, db: DB):
-    require_admin(user)
+    require_role(db,user,{"super_admin","admin","support","analyst"})
     rows=db.scalars(select(PolicyAudit).order_by(PolicyAudit.created_at.desc(),PolicyAudit.id).limit(100))
     return [{"service":r.service,"actor":r.actor,"version":r.version,"before":r.before,"after":r.after,"created_at":r.created_at} for r in rows]

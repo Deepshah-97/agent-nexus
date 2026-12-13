@@ -93,3 +93,7 @@ Set SUPER_ADMIN_USER_ID to the owner's verified Supabase user UUID in backend se
 ### Phase 2.6 multi-provider adapters
 
 Groq, Gemini (OpenAI-compatible endpoint), OpenAI text adapters and provider-specific encrypted credentials. Each request uses exactly one approved provider/model and never falls back. Blank agent model inherits service default pair; explicit override must be approved. Model listings do not guarantee capability compatibility. Unsupported parameters/models fail with sanitized errors; no live API calls in tests. Reference: https://ai.google.dev/gemini-api/docs/openai, https://console.groq.com/docs/openai, https://platform.openai.com/docs/api-reference/chat/create.
+
+### Phase 2.7 delegated admin roles (initial slice)
+
+ADMIN_DELEGATION_ENABLED=false by default. The configured SUPER_ADMIN_USER_ID remains the only active administrator. When explicitly enabled server-side, only the super admin can grant/revoke admin (policy write), support or analyst (policy/audit read) roles by verified user UUID. Role changes are audited. Delegated users cannot grant roles, change the bootstrap super admin, or access workspace provider credentials. Role management UI added; authentication remains pending. Global policies, user suspension, feature flags, fallback/credential modes and full rollback are not implemented.

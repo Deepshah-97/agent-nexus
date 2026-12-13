@@ -2,7 +2,7 @@
 
 Updated: 2026-12-13
 Branch: feat/phase2-platform-foundation
-Current phase: **Phase 2.6 — Multi-provider adapters**
+Current phase: **Phase 2.7 — Delegated administration (initial slice)**
 
 Phase 1 Pages preview reported accessible by owner. Phase 2.1 adds FastAPI health and capability endpoints, environment settings, explicit CORS and backend CI. Supabase and Groq accounts are ready per owner; neither is connected. Phase 2.1 CI passed (49106447975). Phase 2.2 adds PostgreSQL migration, asymmetric Supabase JWT validation, workspace membership checks, draft CRUD and immutable version snapshots, with PostgreSQL CI and negative authorization tests. Phase 2.2 PostgreSQL migration and authorization CI passed (49106955303). Phase 2.3 adds encrypted workspace-bound Groq credentials, owner-only store/replace/test/delete, fixed HTTPS model-list endpoint, sanitized validation errors, and mocked provider tests. Phase 2.3 CI passed (49110764852). Phase 2.4 adds owner-only Groq text playground, durable metadata history, admission quotas (5/minute, 50/rolling day, one recent running execution), and mocked execution tests. Phase 2.4 CI passed (49111005889). Phase 2.5 adds server-authorized super-admin policies, audit history, approved model alternatives, per-service runtime limits and locked admin UI. New CI pending. Gemini/OpenAI adapters, full login UI and deployment pending; unsupported providers fail without fallback. Execution disabled by default; no live provider request made. Actual Supabase migration, least-privilege runtime database role, auth UI, production vault configuration and real Groq connectivity remain pending. See docs/platform-foundation.md for exact next tasks. No paid services or RecruitAI changes.
 
@@ -85,3 +85,6 @@ AGENT_NEXUS_BUILD_SPEC.md, README.md, STATUS.md, docs/architecture.md, .gitignor
 
 ## Phase 2.6 handoff
 Phase 2.5 backend CI passed (49112936410). Three text adapters, generic owner-only credential endpoints, actual execution provider metadata, inheritance of default provider/model and mocked wire tests committed. New CI pending. No live provider test, deployment or frontend user model picker yet. Next: delegated admin roles, global safeguards and developer API. Prior historical notes about missing Gemini/OpenAI adapters are superseded.
+
+## Phase 2.7 handoff
+Added optional database-backed admin/support/analyst roles, super-admin-only grant/revoke APIs and audit, admin UI role controls. Delegation disabled by default; no grants created. Phase 2.6 and 2.7 CI verification pending. Global limits, suspension, feature flags, rollback and alternative credential/fallback modes not implemented. Next: verify CI, complete global safeguards and developer API, then frontend auth and live deployment. No real provider requests, secrets, paid services or RecruitAI changes.

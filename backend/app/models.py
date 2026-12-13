@@ -74,3 +74,18 @@ class PolicyAudit(Base):
     before: Mapped[dict]=mapped_column(JSON)
     after: Mapped[dict]=mapped_column(JSON)
     created_at=mapped_column(DateTime(timezone=True),server_default=func.now(),nullable=False)
+
+class AdminGrant(Base):
+    __tablename__="nexus_admin_grants"
+    user_id: Mapped[UUID]=mapped_column(Uuid,primary_key=True)
+    role: Mapped[str]=mapped_column(String(16))
+    __table_args__=(CheckConstraint("role in ('admin','support','analyst')",name="admin_grant_role"),)
+
+class AdminGrantAudit(Base):
+    __tablename__="nexus_admin_grant_audit"
+    id: Mapped[UUID]=mapped_column(Uuid,primary_key=True,default=uuid4)
+    actor: Mapped[UUID]=mapped_column(Uuid)
+    target: Mapped[UUID]=mapped_column(Uuid)
+    action: Mapped[str]=mapped_column(String(16))
+    role: Mapped[str]=mapped_column(String(16))
+    created_at=mapped_column(DateTime(timezone=True),server_default=func.now(),nullable=False)
