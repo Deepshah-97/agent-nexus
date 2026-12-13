@@ -69,3 +69,11 @@ The public Phase 1 frontend is configured to deploy from main using GitHub Actio
 - Keep AgentNexus separate from **RecruitAI**. Do not modify RecruitAI without separate authorization.
 
 For implementation history and next tasks, read [STATUS.md](./STATUS.md) before making changes.
+
+## Phase 2 backend (development branch)
+
+Run locally with Python 3.12: cd backend, create a virtual environment, install requirements.txt, then run uvicorn app.main:app --reload. Swagger is at http://localhost:8000/docs. Run python -m pytest -q from backend/. No Supabase or Groq credentials are needed for this skeleton. See docs/platform-foundation.md for the security plan.
+
+### Phase 2.2 registry
+
+Backend development branch includes workspace creation/listing and versioned draft CRUD scoped to verified user membership. JWT verification supports ES256/RS256 Supabase signing keys only; legacy HS256 is deliberately rejected. Configure DATABASE_URL and SUPABASE_URL privately. Run alembic upgrade head only against a reviewed target database; never run downgrade on live data. CI uses disposable PostgreSQL. Migration enables RLS with no public policies; owner-role CI is not evidence of production RLS enforcement. Production runtime role and grants/policies must be provisioned before deployment. No live execution, credentials, or frontend auth yet.
