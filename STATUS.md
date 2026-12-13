@@ -1,8 +1,10 @@
 # AgentNexus — Handoff Status
 
 Updated: 2026-12-13
-Branch: main (Phase 1 PR #1 merged)
-Current phase: **Phase 1 — Dashboard and UI Foundation**
+Branch: feat/phase2-platform-foundation
+Current phase: **Phase 2.1 — Backend foundation**
+
+Phase 1 Pages preview reported accessible by owner. Phase 2.1 adds FastAPI health and capability endpoints, environment settings, explicit CORS and backend CI. Supabase and Groq accounts are ready per owner; neither is connected. Backend tests pending CI. Database schema, migrations, authentication, tenant isolation, CRUD and BYOK remain pending. See docs/platform-foundation.md for exact next tasks. No paid services or RecruitAI changes.
 
 ## Completed code (automated CI verified)
 

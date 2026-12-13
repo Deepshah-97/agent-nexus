@@ -69,3 +69,7 @@ The public Phase 1 frontend is configured to deploy from main using GitHub Actio
 - Keep AgentNexus separate from **RecruitAI**. Do not modify RecruitAI without separate authorization.
 
 For implementation history and next tasks, read [STATUS.md](./STATUS.md) before making changes.
+
+## Phase 2 backend (development branch)
+
+Run locally with Python 3.12: cd backend, create a virtual environment, install requirements.txt, then run uvicorn app.main:app --reload. Swagger is at http://localhost:8000/docs. Run python -m pytest -q from backend/. No Supabase or Groq credentials are needed for this skeleton. See docs/platform-foundation.md for the security plan.
