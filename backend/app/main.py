@@ -1,6 +1,7 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from app.core.config import get_settings
+from app.api import router
 
 settings = get_settings()
 app = FastAPI(title="AgentNexus API", version="0.1.0",
@@ -12,9 +13,11 @@ app.add_middleware(CORSMiddleware,
 
 @app.get("/health")
 def health():
-    return {"status": "ok", "service": "agent-nexus", "phase": "2.1"}
+    return {"status": "ok", "service": "agent-nexus", "phase": "2.2"}
 
 @app.get("/v1/capabilities")
 def capabilities():
-    return {"authentication": "planned", "agent_registry": "planned",
+    return {"authentication": "configuration_required", "agent_registry": "configuration_required",
             "provider_connections": "planned", "execution": "disabled"}
+
+app.include_router(router)

@@ -2,9 +2,9 @@
 
 Updated: 2026-12-13
 Branch: feat/phase2-platform-foundation
-Current phase: **Phase 2.1 — Backend foundation**
+Current phase: **Phase 2.2 — Workspace and agent registry**
 
-Phase 1 Pages preview reported accessible by owner. Phase 2.1 adds FastAPI health and capability endpoints, environment settings, explicit CORS and backend CI. Supabase and Groq accounts are ready per owner; neither is connected. Backend tests pending CI. Database schema, migrations, authentication, tenant isolation, CRUD and BYOK remain pending. See docs/platform-foundation.md for exact next tasks. No paid services or RecruitAI changes.
+Phase 1 Pages preview reported accessible by owner. Phase 2.1 adds FastAPI health and capability endpoints, environment settings, explicit CORS and backend CI. Supabase and Groq accounts are ready per owner; neither is connected. Phase 2.1 CI passed (49106447975). Phase 2.2 adds PostgreSQL migration, asymmetric Supabase JWT validation, workspace membership checks, draft CRUD and immutable version snapshots, with PostgreSQL CI and negative authorization tests. New CI pending. Actual Supabase migration, least-privilege runtime database role, auth UI, encrypted BYOK and Groq remain pending. See docs/platform-foundation.md for exact next tasks. No paid services or RecruitAI changes.
 
 ## Completed code (automated CI verified)
 
@@ -75,7 +75,7 @@ AGENT_NEXUS_BUILD_SPEC.md, README.md, STATUS.md, docs/architecture.md, .gitignor
 3. Add a committed package-lock.json, then switch CI to npm ci.
 4. Split large page composition out of App.jsx as features expand; add browser end-to-end tests.
 5. Verify the Pages preview and resolve any browser issues; do not begin real credential handling in client code.
-6. Design Phase 2 backend auth, tenant model and encrypted BYOK vault as documented in the master spec.
+6. Verify Phase 2.2 CI, provision reviewed migration and runtime role on Supabase, configure asymmetric signing keys and test live auth; then implement encrypted BYOK vault.
 
 ## External resources
 

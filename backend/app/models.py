@@ -1,0 +1,40 @@
+from uuid import uuid4, UUID
+from sqlalchemy import String, ForeignKey, ForeignKeyConstraint, UniqueConstraint, CheckConstraint, DateTime, func, JSON
+from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
+from sqlalchemy.types import Uuid
+
+class Base(DeclarativeBase):
+    pass
+
+class Workspace(Base):
+    __tablename__ = "nexus_workspaces"
+    id: Mapped[UUID] = mapped_column(Uuid, primary_key=True, default=uuid4)
+    name: Mapped[str] = mapped_column(String(120))
+    created_at = mapped_column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+
+class Membership(Base):
+    __tablename__ = "nexus_memberships"
+    workspace_id: Mapped[UUID] = mapped_column(ForeignKey("nexus_workspaces.id", ondelete="CASCADE"), primary_key=True)
+    user_id: Mapped[UUID] = mapped_column(Uuid, primary_key=True, index=True)
+    role: Mapped[str] = mapped_column(String(16))
+    __table_args__ = (CheckConstraint("role in ('owner','editor','viewer')", name="membership_role"),)
+
+class Agent(Base):
+    __tablename__ = "nexus_agents"
+    id: Mapped[UUID] = mapped_column(Uuid, primary_key=True, default=uuid4)
+    workspace_id: Mapped[UUID] = mapped_column(ForeignKey("nexus_workspaces.id", ondelete="CASCADE"), index=True)
+    name: Mapped[str] = mapped_column(String(120))
+    service: Mapped[str] = mapped_column(String(80))
+    version: Mapped[int] = mapped_column(default=1)
+    configuration: Mapped[dict] = mapped_column(JSON, default=dict)
+    created_at = mapped_column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+    __table_args__ = (UniqueConstraint("workspace_id", "id", name="agent_workspace_id"),)
+
+class AgentVersion(Base):
+    __tablename__ = "nexus_agent_versions"
+    workspace_id: Mapped[UUID] = mapped_column(Uuid, primary_key=True)
+    agent_id: Mapped[UUID] = mapped_column(Uuid, primary_key=True)
+    version: Mapped[int] = mapped_column(primary_key=True)
+    snapshot: Mapped[dict] = mapped_column(JSON)
+    created_at = mapped_column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+    __table_args__ = (ForeignKeyConstraint(["workspace_id", "agent_id"], ["nexus_agents.workspace_id", "nexus_agents.id"], ondelete="CASCADE"),)

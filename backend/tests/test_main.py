@@ -5,12 +5,12 @@ client = TestClient(app)
 
 def test_health():
     assert client.get("/health").json() == {
-        "status": "ok", "service": "agent-nexus", "phase": "2.1"}
+        "status": "ok", "service": "agent-nexus", "phase": "2.2"}
 
 def test_no_fake_capabilities():
     data = client.get("/v1/capabilities").json()
     assert data["execution"] == "disabled"
-    assert data["authentication"] == "planned"
+    assert data["authentication"] == "configuration_required"
 
 def test_allowed_cors():
     response = client.options("/health", headers={
