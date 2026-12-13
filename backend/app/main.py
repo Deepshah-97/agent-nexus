@@ -2,6 +2,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from app.core.config import get_settings
 from app.api import router
+from app.execution import router as execution_router
 from app.provider_api import router as provider_router
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
@@ -16,16 +17,17 @@ app.add_middleware(CORSMiddleware,
 
 @app.get("/health")
 def health():
-    return {"status": "ok", "service": "agent-nexus", "phase": "2.3"}
+    return {"status": "ok", "service": "agent-nexus", "phase": "2.4"}
 
 @app.get("/v1/capabilities")
 def capabilities():
     return {"authentication": "configuration_required", "agent_registry": "configuration_required",
-            "provider_connections": "configuration_required", "execution": "disabled"}
+            "provider_connections": "configuration_required", "execution": "configuration_required" if settings.execution_enabled else "disabled"}
 
 app.include_router(router)
 
 app.include_router(provider_router)
+app.include_router(execution_router)
 
 @app.exception_handler(RequestValidationError)
 async def validation_error(request, exc):

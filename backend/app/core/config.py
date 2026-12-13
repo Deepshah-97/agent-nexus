@@ -5,6 +5,7 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
     environment: str = "development"
+    execution_enabled: bool = False
     database_url: str = ""
     credential_encryption_key: SecretStr = SecretStr("")
     supabase_url: str = ""

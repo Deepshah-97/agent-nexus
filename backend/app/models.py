@@ -1,5 +1,5 @@
 from uuid import uuid4, UUID
-from sqlalchemy import String, ForeignKey, ForeignKeyConstraint, UniqueConstraint, CheckConstraint, DateTime, func, JSON, Text
+from sqlalchemy import String, ForeignKey, ForeignKeyConstraint, UniqueConstraint, CheckConstraint, DateTime, func, JSON, Text, Index
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 from sqlalchemy.types import Uuid
 
@@ -44,3 +44,15 @@ class ProviderConnection(Base):
     workspace_id: Mapped[UUID] = mapped_column(ForeignKey("nexus_workspaces.id", ondelete="CASCADE"), primary_key=True)
     provider: Mapped[str] = mapped_column(String(32), primary_key=True)
     ciphertext: Mapped[str] = mapped_column(Text)
+
+class Execution(Base):
+    __tablename__ = "nexus_executions"
+    id: Mapped[UUID] = mapped_column(Uuid, primary_key=True, default=uuid4)
+    workspace_id: Mapped[UUID] = mapped_column(ForeignKey("nexus_workspaces.id", ondelete="CASCADE"))
+    agent_id: Mapped[UUID] = mapped_column(Uuid)
+    agent_version: Mapped[int]
+    model: Mapped[str] = mapped_column(String(100))
+    status: Mapped[str] = mapped_column(String(16))
+    total_tokens: Mapped[int | None]
+    created_at = mapped_column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+    __table_args__ = (Index("ix_nexus_executions_workspace_created", "workspace_id", "created_at"),)

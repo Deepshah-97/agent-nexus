@@ -81,3 +81,7 @@ Backend development branch includes workspace creation/listing and versioned dra
 ### Phase 2.3 provider vault
 
 Owner-only Groq credential storage, replacement, deletion and explicit model-list connectivity test. Generate CREDENTIAL_ENCRYPTION_KEY privately with python -c 'from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())' and set it in backend hosting secrets. Keep a secure backup; loss prevents decryption. Never commit it. Credentials are encrypted with workspace/provider binding. No chat completion or real provider calls in CI. Do not enable public traffic until runtime DB privileges, abuse limits, TLS, and live integration tests are complete.
+
+### Phase 2.4 text playground
+
+Authenticated workspace owners can call POST /v1/workspaces/{workspace_id}/agents/{agent_id}/playground with a message. Uses stored Groq credential and explicit draft model; no crawling/RAG/tools. Disabled by default (EXECUTION_ENABLED=false). Limits: 5 admitted calls/minute, 50/rolling day, one recent running call per workspace, 8000 input characters and 512 completion tokens. History stores metadata only; provider-reported tokens may be null. Stale running rows need reconciliation; no automatic retry. Mocked CI only. Do not expose publicly until broader abuse safeguards and least-privilege database role are verified.
