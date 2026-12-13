@@ -1,7 +1,7 @@
 # AgentNexus — Handoff Status
 
 Updated: 2026-12-13
-Branch: feat/phase1-workspace-foundation
+Branch: main (Phase 1 PR #1 merged)
 Current phase: **Phase 1 — Dashboard and UI Foundation**
 
 ## Completed code (automated CI verified)
@@ -52,6 +52,13 @@ AGENT_NEXUS_BUILD_SPEC.md, README.md, STATUS.md, docs/architecture.md, .gitignor
 - Font import uses Google Fonts when accessible; system fonts are fallbacks.
 - No visual screenshot/browser-matrix accessibility audit performed.
 
+## GitHub Pages deployment
+
+- Added .github/workflows/pages.yml: test, build, upload static artifact, deploy to Pages on main pushes or manual dispatch.
+- Expected public preview: https://deepshah-97.github.io/agent-nexus/.
+- Pages enablement and first deployment require verification. If the workflow cannot enable Pages, a repository administrator must select GitHub Actions in Settings → Pages, then rerun the workflow.
+- No paid infrastructure, secrets or RecruitAI changes.
+
 ## Pending functionality
 
 - CI and bundle-size optimization are complete; broader browser/device and accessibility verification remain.
@@ -65,7 +72,7 @@ AGENT_NEXUS_BUILD_SPEC.md, README.md, STATUS.md, docs/architecture.md, .gitignor
 2. Review the frontend in Chrome and a mobile viewport; test every route, editor section, draft lifecycle and widget positioning.
 3. Add a committed package-lock.json, then switch CI to npm ci.
 4. Split large page composition out of App.jsx as features expand; add browser end-to-end tests.
-5. Review/merge Phase 1 branch only when validated; do not begin real credential handling in client code.
+5. Verify the Pages preview and resolve any browser issues; do not begin real credential handling in client code.
 6. Design Phase 2 backend auth, tenant model and encrypted BYOK vault as documented in the master spec.
 
 ## External resources

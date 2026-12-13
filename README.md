@@ -45,6 +45,10 @@ npm run preview
 
 The project does not require a .env file in Phase 1. **Never put API keys in frontend variables or commit them.** The interface stores only a limited allowlist of non-secret draft properties and a workspace display name in localStorage. Drafts are not synced across devices.
 
+### GitHub Pages preview
+
+The public Phase 1 frontend is configured to deploy from main using GitHub Actions. Expected URL: https://deepshah-97.github.io/agent-nexus/ (available only after successful deployment). Enable Pages under repository Settings → Pages → Build and deployment → Source → GitHub Actions if automatic enablement fails. The deployment workflow runs tests and builds the static frontend before publishing. No backend or API credentials are deployed.
+
 ### Repository map
 
 - frontend/src/App.jsx — pages and local workspace orchestration.
