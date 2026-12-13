@@ -2,6 +2,66 @@
 
 **Build once. Integrate anywhere.**
 
-AgentNexus is a modular, developer-first platform for configuring and integrating reusable AI agent services. This repository is being bootstrapped against the master `AGENT_NEXUS_BUILD_SPEC.md` specification, beginning with Phase 1: the dashboard and UI foundation.
+AgentNexus is a developer-first platform for building reusable Agent-as-a-Service capabilities. The [master build specification](./AGENT_NEXUS_BUILD_SPEC.md) is the product and implementation source of truth.
 
-> Phase 1 is a frontend-only developer workspace. Real agent execution, auth, credential vaults, published APIs, and usage metering are **not implemented**. The UI must label simulated states honestly. No paid services are required for local development.
+## Current state — Phase 1 frontend foundation
+
+This repository contains a responsive React + Vite **local developer workspace**. It is **not a live AI execution platform** yet.
+
+**Implemented in the Phase 1 frontend**
+- Premium dark workspace with animated hero, responsive sidebar, and functional page navigation.
+- Searchable, filterable 12-service Agent Catalogue.
+- Create, edit and delete agent configuration drafts; non-sensitive local persistence.
+- Multi-tab agent editor: core details, instructions, provider/model metadata, appearance, interface constraints.
+- Interactive welcome message, accent, placement and chatbot appearance preview.
+- Playground conversation **simulation**, including selection and reset (no real AI replies).
+- Planned integration snippets for cURL, JavaScript, Python and HTML, with copy controls.
+- BYOK provider status cards, API keys, knowledge sources, execution logs, analytics and settings surfaces.
+- Explicit empty/planned states instead of fabricated platform activity.
+
+**NOT implemented (planned)**
+- Authentication, workspaces/tenants, backend database or API.
+- Secure provider key connections, active integrations, live agent execution.
+- Crawling, indexing, RAG, document upload, citations or published widgets.
+- Real execution logs, usage analytics, voice processing, email automation.
+
+### Run locally
+
+Node.js 20.19+ or 22+ recommended.
+
+~~~bash
+cd frontend
+npm install
+npm run dev
+~~~
+
+Then open the local address shown by Vite (typically http://localhost:5173).
+
+~~~bash
+npm test
+npm run build
+npm run preview
+~~~
+
+The project does not require a .env file in Phase 1. **Never put API keys in frontend variables or commit them.** The interface stores only a limited allowlist of non-secret draft properties and a workspace display name in localStorage. Drafts are not synced across devices.
+
+### Repository map
+
+- frontend/src/App.jsx — pages and local workspace orchestration.
+- frontend/src/components/ — shared components, responsive shell, editor, widget preview.
+- frontend/src/data/catalog.js — catalogue and navigation metadata.
+- frontend/src/lib/storage.js — local non-secret draft storage.
+- frontend/src/styles.css — responsive design system, animation, reduced-motion handling.
+- docs/architecture.md — decisions and future boundaries.
+- STATUS.md — exact implementation, testing and takeover state.
+- .github/workflows/frontend-ci.yml — install/test/build verification.
+
+### Project rules
+
+- Follow AGENT_NEXUS_BUILD_SPEC.md; Phase 1 stays UI-only.
+- No paid services or paid API/provider usage without explicit approval.
+- Do not treat mock messages, static documentation or visual previews as real integrations.
+- Provider credentials must never appear in browser localStorage, GitHub or public widget snippets.
+- Keep AgentNexus separate from **RecruitAI**. Do not modify RecruitAI without separate authorization.
+
+For implementation history and next tasks, read [STATUS.md](./STATUS.md) before making changes.

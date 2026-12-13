@@ -1,0 +1,73 @@
+# AgentNexus — Handoff Status
+
+Updated: 2026-12-13
+Branch: feat/phase1-workspace-foundation
+Current phase: **Phase 1 — Dashboard and UI Foundation**
+
+## Completed code (pending CI verification)
+
+- Bootstrapped public AgentNexus repository separately from RecruitAI.
+- Created a Vite/React frontend using a reusable primitives library and shared dark UI styles.
+- Added responsive sidebar and hash navigation for all 12 required screens.
+- Dashboard: real local draft counts, clear offline execution status, actions, catalogue and recent draft changes.
+- Catalogue: 12 service blueprints with category, priority, search and local-draft actions.
+- My Agents: create, edit, delete with confirmation; client-side search and type filter.
+- Editor: general, intelligence, appearance and advanced sections; required name and URL/token validation.
+- Interactive widget appearance preview (open/close, welcome, color, position and simulated conversation).
+- Playground: selected draft, user messages, simulated response bubbles and reset (explicitly not AI).
+- Integration centre: illustrative cURL, JavaScript, Python and HTML samples with clipboard copy.
+- Placeholder screens for knowledge sources, BYOK settings, API keys, execution logs, usage analytics.
+- Workspace display name saved locally.
+- Unit and UI tests, CI workflow, README, and architecture notes added.
+
+## Files changed
+
+AGENT_NEXUS_BUILD_SPEC.md, README.md, STATUS.md, docs/architecture.md, .gitignore, .env.example, .github/workflows/frontend-ci.yml; and all frontend/ source files.
+
+## Architecture decisions
+
+- React 18 + Vite 6; CSS design system; lucide-react icons; Vitest + Testing Library.
+- Phase 1 is a static client app; data is locally stored non-secret draft metadata only.
+- Hash-based page routing for simple static hosting.
+- Service catalogue is data-driven and separate from UI.
+- No real services, provider credentials, API credentials, usage counters or fabricated execution data.
+- All agent statuses are draft-only in this phase.
+- No paid providers or cloud services connected.
+
+## Tests and verification
+
+- **Initial commit:** tests and production build not yet run. See the GitHub Actions Frontend CI run for results once pushed.
+- No backend, third-party integration, browser acceptance or deployed environment has been tested.
+- Manual desktop/mobile design review remains open.
+
+## Known issues and limitations
+
+- No package-lock.json yet; the workflow uses npm install instead of npm ci. Add an audited lockfile before production.
+- Client localStorage is not a database and does not provide accounts, backups, encryption or tenant boundaries.
+- Provider model IDs are freeform draft metadata; not validated against current provider catalogues.
+- Playground and widget are **simulations**; knowledge source upload/selection and citations are not live.
+- Copy-to-clipboard requires a browser secure context and clipboard permission.
+- Font import uses Google Fonts when accessible; system fonts are fallbacks.
+- No visual screenshot/browser-matrix accessibility audit performed.
+
+## Pending functionality
+
+- CI/build verification and fixing any defects.
+- Full keyboard/mobile QA, contrast testing, and design review.
+- Backend security/authentication, tenancy, persistence and secret management (Phase 2).
+- First actual Website Intelligence agent (Phase 3), then remaining planned services.
+
+## Exact next development tasks
+
+1. Confirm GitHub Actions Frontend CI install, unit tests and production build pass.
+2. Review the frontend in Chrome and a mobile viewport; test every route, editor section, draft lifecycle and widget positioning.
+3. Add a committed package-lock.json, then switch CI to npm ci.
+4. Split large page composition out of App.jsx as features expand; add browser end-to-end tests.
+5. Review/merge Phase 1 branch only when validated; do not begin real credential handling in client code.
+6. Design Phase 2 backend auth, tenant model and encrypted BYOK vault as documented in the master spec.
+
+## External resources
+
+- Repository: https://github.com/Deepshah-97/agent-nexus
+- Product specification: AGENT_NEXUS_BUILD_SPEC.md
+- Keep RecruitAI unchanged.
