@@ -51,6 +51,7 @@ class Execution(Base):
     workspace_id: Mapped[UUID] = mapped_column(ForeignKey("nexus_workspaces.id", ondelete="CASCADE"))
     agent_id: Mapped[UUID] = mapped_column(Uuid)
     agent_version: Mapped[int]
+    provider: Mapped[str] = mapped_column(String(32))
     service: Mapped[str] = mapped_column(String(80))
     model: Mapped[str] = mapped_column(String(100))
     status: Mapped[str] = mapped_column(String(16))

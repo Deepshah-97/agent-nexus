@@ -65,13 +65,12 @@ def current_policy(db, service):
 def effective_model(policy, config):
     if not policy.enabled:
         raise HTTPException(503,"Service disabled by administrator")
-    provider = config.get("provider") or policy.provider
+    # Blank model means inherit the complete current default pair.
     model = config.get("model") or policy.model
+    provider = (config.get("provider") or policy.provider) if config.get("model") else policy.provider
     allowed = {(policy.provider,policy.model)} | {(x.provider,x.model) for x in policy.alternatives}
     if (provider,model) not in allowed:
         raise HTTPException(422,"Selected model is not approved for this service")
-    if provider != "groq":
-        raise HTTPException(503,"Selected provider adapter not implemented")
     return provider,model
 
 @router.get("/admin/session")

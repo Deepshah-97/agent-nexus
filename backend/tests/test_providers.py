@@ -39,7 +39,7 @@ def test_provider_lifecycle(registry, monkeypatch):
     def fake_models(key):
         assert key == secret
         return ["mock-model"]
-    monkeypatch.setattr("app.provider_api.groq_models", fake_models)
+    monkeypatch.setattr("app.adapters.Adapter.models", lambda self,key: fake_models(key))
     assert client.post(path+"/test").json()["models"] == ["mock-model"]
     identity[0] = second
     assert client.get(path).status_code == 403

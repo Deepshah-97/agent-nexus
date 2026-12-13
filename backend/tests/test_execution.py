@@ -24,7 +24,7 @@ def test_execution_limits_and_isolation(registry, monkeypatch):
         assert max_tokens == 128
         assert key == "fake-test-key-only" and model == "mock-model"
         return "mock reply", 17
-    monkeypatch.setattr("app.execution.groq_complete",fake)
+    monkeypatch.setattr("app.adapters.Adapter.complete",lambda self,*args:fake(*args))
     for _ in range(5):
         response = client.post(path,json={"message":"private prompt"})
         assert response.status_code == 200

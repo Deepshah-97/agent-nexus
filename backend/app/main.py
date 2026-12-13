@@ -18,7 +18,7 @@ app.add_middleware(CORSMiddleware,
 
 @app.get("/health")
 def health():
-    return {"status": "ok", "service": "agent-nexus", "phase": "2.5"}
+    return {"status": "ok", "service": "agent-nexus", "phase": "2.6"}
 
 @app.get("/v1/capabilities")
 def capabilities():
