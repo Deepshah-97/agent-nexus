@@ -3,6 +3,8 @@ import { SERVICES, SERVICE_CATEGORIES, PROVIDERS } from "./data/catalog.js";
 import { makeDraft, persistDrafts, persistSettings, readDrafts, readSettings } from "./lib/storage.js";
 import { Button, CopyButton, Empty, Header, Icon, Panel, Pill, PreviewTag, SectionHeading } from "./components/Primitives.jsx";
 import AdminPanel from "./components/AdminPanel.jsx";
+import ConnectedWorkspace from "./components/ConnectedWorkspace.jsx";
+import {configured} from "./lib/connection.js";
 import Shell from "./components/Shell.jsx";
 import AgentEditor from "./components/AgentEditor.jsx";
 import WidgetPreview from "./components/WidgetPreview.jsx";
@@ -167,7 +169,8 @@ function Settings({settings,onSave}) {
   </>;
 }
 
-export default function App() {
+export default function App(){return configured?<ConnectedWorkspace/>:<LocalPreview/>;}
+function LocalPreview() {
   const [page,setPageState]=React.useState(getHashPage);
   const [drafts,setDrafts]=React.useState(()=>readDrafts());
   const [settings,setSettings]=React.useState(()=>readSettings());

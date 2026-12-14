@@ -101,3 +101,7 @@ ADMIN_DELEGATION_ENABLED=false by default. The configured SUPER_ADMIN_USER_ID re
 ### Phase 2.7–2.8 governance and developer API
 
 Platform-wide emergency stop, feature flags for developer execution and provider tests, global/workspace quotas, suspension and service-policy rollback APIs. Developer keys are agent-scoped, expire after 1–90 days, hashed at rest, shown once, revocable and rotatable. POST /v1/agents/{agent_id}/query uses the key owner's workspace BYOK credentials and the same execution limits as playground. Developer execution is off by default. No public widget keys. The backend remains undeployed; runtime DB privileges and live checks are mandatory before enabling public traffic.
+
+### Phase 2.9 connected dashboard (initial integration)
+
+Set public VITE_API_URL, VITE_SUPABASE_URL and VITE_SUPABASE_PUBLISHABLE_KEY as local frontend environment variables or GitHub Actions repository variables. Never use a service-role key. Without all three values the original offline preview remains active. Connected mode includes email/password auth, in-memory sessions, workspace selection, server agent CRUD, approved model selection, BYOK management, developer key lifecycle, text playground, execution history and existing admin service/role controls. No local drafts are uploaded automatically. Global governance UI, rollback UI, password recovery, full branding parity and live deployment verification remain pending. Session is intentionally not persisted across reloads. Supabase email confirmation redirects must be configured for the Pages URL.
