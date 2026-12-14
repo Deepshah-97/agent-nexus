@@ -1,7 +1,7 @@
 name: Frontend CI
 on:
   push:
-    branches: [main, feat/phase1-workspace-foundation]
+    branches: [main, 'feat/**']
   pull_request:
     branches: [main]
 permissions:

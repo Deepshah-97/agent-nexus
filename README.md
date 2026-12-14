@@ -77,3 +77,27 @@ Run locally with Python 3.12: cd backend, create a virtual environment, install 
 ### Phase 2.2 registry
 
 Backend development branch includes workspace creation/listing and versioned draft CRUD scoped to verified user membership. JWT verification supports ES256/RS256 Supabase signing keys only; legacy HS256 is deliberately rejected. Configure DATABASE_URL and SUPABASE_URL privately. Run alembic upgrade head only against a reviewed target database; never run downgrade on live data. CI uses disposable PostgreSQL. Migration enables RLS with no public policies; owner-role CI is not evidence of production RLS enforcement. Production runtime role and grants/policies must be provisioned before deployment. No live execution, credentials, or frontend auth yet.
+
+### Phase 2.3 provider vault
+
+Owner-only Groq credential storage, replacement, deletion and explicit model-list connectivity test. Generate CREDENTIAL_ENCRYPTION_KEY privately with python -c 'from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())' and set it in backend hosting secrets. Keep a secure backup; loss prevents decryption. Never commit it. Credentials are encrypted with workspace/provider binding. No chat completion or real provider calls in CI. Do not enable public traffic until runtime DB privileges, abuse limits, TLS, and live integration tests are complete.
+
+### Phase 2.4 text playground
+
+Authenticated workspace owners can call POST /v1/workspaces/{workspace_id}/agents/{agent_id}/playground with a message. Uses stored Groq credential and explicit draft model; no crawling/RAG/tools. Disabled by default (EXECUTION_ENABLED=false). Limits: 5 admitted calls/minute, 50/rolling day, one recent running call per workspace, 8000 input characters and 512 completion tokens. History stores metadata only; provider-reported tokens may be null. Stale running rows need reconciliation; no automatic retry. Mocked CI only. Do not expose publicly until broader abuse safeguards and least-privilege database role are verified.
+
+### Phase 2.5 admin policies
+
+Set SUPER_ADMIN_USER_ID to the owner's verified Supabase user UUID in backend secrets. Unset means no admin. The Admin Control Center route is locked until VITE_API_URL and a verified administrator session are configured. Service policies default disabled and are stored in PostgreSQL with revision checks and audit history. Admin sets default provider/model and approved alternatives; users supply their own credentials; no fallback. Groq is the only implemented adapter; Gemini/OpenAI settings can be prepared but execution fails closed until adapters exist. Per-workspace per-service minute/day/concurrency limits and token/temperature/timeout settings are enforced at execution admission. Full frontend auth and model picker remain pending. No real credentials or deployment changes.
+
+### Phase 2.6 multi-provider adapters
+
+Groq, Gemini (OpenAI-compatible endpoint), OpenAI text adapters and provider-specific encrypted credentials. Each request uses exactly one approved provider/model and never falls back. Blank agent model inherits service default pair; explicit override must be approved. Model listings do not guarantee capability compatibility. Unsupported parameters/models fail with sanitized errors; no live API calls in tests. Reference: https://ai.google.dev/gemini-api/docs/openai, https://console.groq.com/docs/openai, https://platform.openai.com/docs/api-reference/chat/create.
+
+### Phase 2.7 delegated admin roles (initial slice)
+
+ADMIN_DELEGATION_ENABLED=false by default. The configured SUPER_ADMIN_USER_ID remains the only active administrator. When explicitly enabled server-side, only the super admin can grant/revoke admin (policy write), support or analyst (policy/audit read) roles by verified user UUID. Role changes are audited. Delegated users cannot grant roles, change the bootstrap super admin, or access workspace provider credentials. Role management UI added; authentication remains pending. Global policies, user suspension, feature flags, fallback/credential modes and full rollback are not implemented.
+
+### Phase 2.7–2.8 governance and developer API
+
+Platform-wide emergency stop, feature flags for developer execution and provider tests, global/workspace quotas, suspension and service-policy rollback APIs. Developer keys are agent-scoped, expire after 1–90 days, hashed at rest, shown once, revocable and rotatable. POST /v1/agents/{agent_id}/query uses the key owner's workspace BYOK credentials and the same execution limits as playground. Developer execution is off by default. No public widget keys. The backend remains undeployed; runtime DB privileges and live checks are mandatory before enabling public traffic.

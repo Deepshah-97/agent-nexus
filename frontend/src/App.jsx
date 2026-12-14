@@ -2,11 +2,12 @@ import React from "react";
 import { SERVICES, SERVICE_CATEGORIES, PROVIDERS } from "./data/catalog.js";
 import { makeDraft, persistDrafts, persistSettings, readDrafts, readSettings } from "./lib/storage.js";
 import { Button, CopyButton, Empty, Header, Icon, Panel, Pill, PreviewTag, SectionHeading } from "./components/Primitives.jsx";
+import AdminPanel from "./components/AdminPanel.jsx";
 import Shell from "./components/Shell.jsx";
 import AgentEditor from "./components/AgentEditor.jsx";
 import WidgetPreview from "./components/WidgetPreview.jsx";
 
-const PAGES = new Set(["dashboard","catalogue","agents","configure","playground","knowledge","integrations","keys","providers","logs","analytics","settings"]);
+const PAGES = new Set(["dashboard","catalogue","agents","configure","playground","knowledge","integrations","keys","providers","logs","analytics","settings","admin"]);
 function getHashPage() {
   const p = window.location.hash.replace(/^#\/?/, "").split("/")[0];
   return PAGES.has(p) ? p : "dashboard";
@@ -212,6 +213,7 @@ export default function App() {
     case "providers": content=<Providers/>;break;
     case "logs": content=<PlannedPage eyebrow="OBSERVE / EXECUTIONS" title="Execution Logs" icon="ScrollText" phase="Phase 2" description="Trace real executions, errors and audit activity once the engine is deployed." features={["Request IDs and execution status","Sanitized diagnostics and error details","Workspace-scoped audit events"]}/>;break;
     case "analytics": content=<PlannedPage eyebrow="OBSERVE / METRICS" title="Usage Analytics" icon="ChartColumnIncreasing" phase="Phase 2" description="Monitor actual usage, latency and provider consumption when metering is connected." features={["Actual request and token counts","Error rates and performance trends","Provider-specific usage insights"]}/>;break;
+    case "admin": content=<AdminPanel/>;break;
     case "settings": content=<Settings settings={settings} onSave={saveSettings}/>;break;
     default: content=null;
   }

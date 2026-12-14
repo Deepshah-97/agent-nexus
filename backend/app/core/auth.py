@@ -4,6 +4,9 @@ import jwt
 from fastapi import Depends, HTTPException
 from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 from app.core.config import get_settings
+from app.core.db import engine
+from app.models import SuspendedUser
+from sqlalchemy.orm import Session
 
 bearer = HTTPBearer(auto_error=False)
 
@@ -31,6 +34,10 @@ def current_user(credentials: HTTPAuthorizationCredentials | None = Depends(bear
         if len(token) > 8192 or jwt.get_unverified_header(token).get("alg") not in ("ES256", "RS256"):
             raise ValueError("Unsupported token")
         key = jwks(issuer).get_signing_key_from_jwt(token).key
-        return verify_token(token, issuer, key)
+        user = verify_token(token, issuer, key)
+        with Session(engine()) as db:
+            if db.get(SuspendedUser,user):
+                raise HTTPException(403,"Account suspended")
+        return user
     except (jwt.PyJWTError, ValueError, TypeError, KeyError):
         raise HTTPException(401, "Invalid access token", headers={"WWW-Authenticate": "Bearer"}) from None

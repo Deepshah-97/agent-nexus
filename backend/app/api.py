@@ -1,5 +1,5 @@
 from uuid import UUID
-from typing import Annotated
+from typing import Annotated, Literal
 from fastapi import APIRouter, Depends, HTTPException, Query, Response
 from pydantic import BaseModel, ConfigDict, StringConstraints, Field
 from sqlalchemy import select
@@ -22,6 +22,7 @@ class Configuration(BaseModel):
     instructions: str = Field(default="", max_length=12000)
     description: str = Field(default="", max_length=2000)
     model: str = Field(default="", max_length=100)
+    provider: Literal["groq","gemini","openai"] | None = None
 
 class AgentInput(BaseModel):
     model_config = ConfigDict(extra="forbid")

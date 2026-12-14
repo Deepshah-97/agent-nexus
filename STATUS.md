@@ -2,9 +2,9 @@
 
 Updated: 2026-12-13
 Branch: feat/phase2-platform-foundation
-Current phase: **Phase 2.2 — Workspace and agent registry**
+Current phase: **Phase 2.8 — Governance and developer API**
 
-Phase 1 Pages preview reported accessible by owner. Phase 2.1 adds FastAPI health and capability endpoints, environment settings, explicit CORS and backend CI. Supabase and Groq accounts are ready per owner; neither is connected. Phase 2.1 CI passed (49106447975). Phase 2.2 adds PostgreSQL migration, asymmetric Supabase JWT validation, workspace membership checks, draft CRUD and immutable version snapshots, with PostgreSQL CI and negative authorization tests. New CI pending. Actual Supabase migration, least-privilege runtime database role, auth UI, encrypted BYOK and Groq remain pending. See docs/platform-foundation.md for exact next tasks. No paid services or RecruitAI changes.
+Phase 1 Pages preview reported accessible by owner. Phase 2.1 adds FastAPI health and capability endpoints, environment settings, explicit CORS and backend CI. Supabase and Groq accounts are ready per owner; neither is connected. Phase 2.1 CI passed (49106447975). Phase 2.2 adds PostgreSQL migration, asymmetric Supabase JWT validation, workspace membership checks, draft CRUD and immutable version snapshots, with PostgreSQL CI and negative authorization tests. Phase 2.2 PostgreSQL migration and authorization CI passed (49106955303). Phase 2.3 adds encrypted workspace-bound Groq credentials, owner-only store/replace/test/delete, fixed HTTPS model-list endpoint, sanitized validation errors, and mocked provider tests. Phase 2.3 CI passed (49110764852). Phase 2.4 adds owner-only Groq text playground, durable metadata history, admission quotas (5/minute, 50/rolling day, one recent running execution), and mocked execution tests. Phase 2.4 CI passed (49111005889). Phase 2.5 adds server-authorized super-admin policies, audit history, approved model alternatives, per-service runtime limits and locked admin UI. New CI pending. Gemini/OpenAI adapters, full login UI and deployment pending; unsupported providers fail without fallback. Execution disabled by default; no live provider request made. Actual Supabase migration, least-privilege runtime database role, auth UI, production vault configuration and real Groq connectivity remain pending. See docs/platform-foundation.md for exact next tasks. No paid services or RecruitAI changes.
 
 ## Completed code (automated CI verified)
 
@@ -75,10 +75,19 @@ AGENT_NEXUS_BUILD_SPEC.md, README.md, STATUS.md, docs/architecture.md, .gitignor
 3. Add a committed package-lock.json, then switch CI to npm ci.
 4. Split large page composition out of App.jsx as features expand; add browser end-to-end tests.
 5. Verify the Pages preview and resolve any browser issues; do not begin real credential handling in client code.
-6. Verify Phase 2.2 CI, provision reviewed migration and runtime role on Supabase, configure asymmetric signing keys and test live auth; then implement encrypted BYOK vault.
+6. Verify Phase 2.4 CI, implement scoped hashed platform API keys, request size limits, provider-test throttles and production runtime role; connect Supabase and frontend authentication only after review.
 
 ## External resources
 
 - Repository: https://github.com/Deepshah-97/agent-nexus
 - Product specification: AGENT_NEXUS_BUILD_SPEC.md
 - Keep RecruitAI unchanged.
+
+## Phase 2.6 handoff
+Phase 2.5 backend CI passed (49112936410). Three text adapters, generic owner-only credential endpoints, actual execution provider metadata, inheritance of default provider/model and mocked wire tests committed. New CI pending. No live provider test, deployment or frontend user model picker yet. Next: delegated admin roles, global safeguards and developer API. Prior historical notes about missing Gemini/OpenAI adapters are superseded.
+
+## Phase 2.7 handoff
+Added optional database-backed admin/support/analyst roles, super-admin-only grant/revoke APIs and audit, admin UI role controls. Delegation disabled by default; no grants created. Phase 2.6 and 2.7 CI verification pending. Global limits, suspension, feature flags, rollback and alternative credential/fallback modes not implemented. Next: verify CI, complete global safeguards and developer API, then frontend auth and live deployment. No real provider requests, secrets, paid services or RecruitAI changes.
+
+## Phase 2.8 handoff
+Prior Phase 2.6/2.7 backend CI passed (49114703135, 49114797284). Added global quotas and kill switch, feature flags, suspension checks, audited policy rollback, provider-test throttling, hashed scoped expiring developer keys with rotation/revocation and shared execution path. New CI pending. UI wiring and live setup still pending; execution and developer API default off. No paid services, credentials or unrelated repository changes.

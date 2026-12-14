@@ -42,6 +42,7 @@ export const NAV_GROUPS = [
     ["analytics", "Usage Analytics", "ChartColumnIncreasing"]
   ] },
   { title: "GENERAL", items: [
-    ["settings", "Workspace Settings", "Settings2"]
+    ["settings", "Workspace Settings", "Settings2"],
+    ["admin", "Admin Control Center", "ShieldCheck"]
   ] }
 ];

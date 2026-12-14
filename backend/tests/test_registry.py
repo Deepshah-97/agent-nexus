@@ -15,6 +15,9 @@ def registry():
     if not url:
         pytest.skip("PostgreSQL test database required")
     engine = create_engine(url)
+    from sqlalchemy import text
+    with engine.begin() as connection:
+        connection.execute(text('TRUNCATE nexus_workspaces, nexus_service_policies, nexus_policy_audit, nexus_global_policy, nexus_governance_audit, nexus_suspended_users, nexus_admin_grants, nexus_admin_grant_audit CASCADE'))
     first, second = uuid4(), uuid4()
     identity = [first]
     def db():
