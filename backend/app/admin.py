@@ -103,3 +103,17 @@ def audit(user: User, db: DB):
     require_role(db,user,{"super_admin","admin","support","analyst"})
     rows=db.scalars(select(PolicyAudit).order_by(PolicyAudit.created_at.desc(),PolicyAudit.id).limit(100))
     return [{"service":r.service,"actor":r.actor,"version":r.version,"before":r.before,"after":r.after,"created_at":r.created_at} for r in rows]
+
+class Rollback(BaseModel):
+    model_config=ConfigDict(extra="forbid")
+    expected_version:int=Field(ge=1)
+    revision:int=Field(ge=1)
+
+@router.post("/admin/services/{service}/rollback")
+def rollback(service:str,data:Rollback,user:User,db:DB):
+    require_role(db,user,{"super_admin","admin"})
+    service=service_id(service)
+    previous=db.scalar(select(PolicyAudit).where(PolicyAudit.service==service,PolicyAudit.version==data.revision))
+    if not previous:
+        raise HTTPException(404,"Revision not found")
+    return update_service(service,Update(expected_version=data.expected_version,policy=Policy.model_validate(previous.after)),user,db)

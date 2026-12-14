@@ -89,3 +89,42 @@ class AdminGrantAudit(Base):
     action: Mapped[str]=mapped_column(String(16))
     role: Mapped[str]=mapped_column(String(16))
     created_at=mapped_column(DateTime(timezone=True),server_default=func.now(),nullable=False)
+
+class GlobalPolicy(Base):
+    __tablename__="nexus_global_policy"
+    id: Mapped[int]=mapped_column(primary_key=True)
+    version: Mapped[int]
+    settings: Mapped[dict]=mapped_column(JSON)
+
+class SuspendedUser(Base):
+    __tablename__="nexus_suspended_users"
+    user_id: Mapped[UUID]=mapped_column(Uuid,primary_key=True)
+
+class GovernanceAudit(Base):
+    __tablename__="nexus_governance_audit"
+    id: Mapped[UUID]=mapped_column(Uuid,primary_key=True,default=uuid4)
+    actor: Mapped[UUID]=mapped_column(Uuid)
+    action: Mapped[str]=mapped_column(String(32))
+    target: Mapped[str]=mapped_column(String(100))
+    before: Mapped[dict]=mapped_column(JSON)
+    after: Mapped[dict]=mapped_column(JSON)
+    created_at=mapped_column(DateTime(timezone=True),server_default=func.now(),nullable=False)
+
+class PlatformKey(Base):
+    __tablename__="nexus_platform_keys"
+    id: Mapped[UUID]=mapped_column(Uuid,primary_key=True,default=uuid4)
+    workspace_id: Mapped[UUID]=mapped_column(ForeignKey("nexus_workspaces.id",ondelete="CASCADE"),index=True)
+    agent_id: Mapped[UUID]=mapped_column(Uuid)
+    owner_id: Mapped[UUID]=mapped_column(Uuid)
+    name: Mapped[str]=mapped_column(String(120))
+    digest: Mapped[str]=mapped_column(String(64),unique=True)
+    revoked: Mapped[bool]=mapped_column(default=False)
+    created_at=mapped_column(DateTime(timezone=True),server_default=func.now(),nullable=False)
+    expires_at=mapped_column(DateTime(timezone=True),nullable=False)
+    __table_args__=(ForeignKeyConstraint(["workspace_id","agent_id"],["nexus_agents.workspace_id","nexus_agents.id"],ondelete="CASCADE"),)
+
+class ProviderTest(Base):
+    __tablename__="nexus_provider_tests"
+    id: Mapped[UUID]=mapped_column(Uuid,primary_key=True,default=uuid4)
+    workspace_id: Mapped[UUID]=mapped_column(ForeignKey("nexus_workspaces.id",ondelete="CASCADE"),index=True)
+    created_at=mapped_column(DateTime(timezone=True),server_default=func.now(),nullable=False)

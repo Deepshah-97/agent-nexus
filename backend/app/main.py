@@ -3,6 +3,8 @@ from fastapi.middleware.cors import CORSMiddleware
 from app.core.config import get_settings
 from app.api import router
 from app.admin import router as admin_router
+from app.governance import router as governance_router
+from app.developer import router as developer_router
 from app.admin_roles import router as admin_roles_router
 from app.execution import router as execution_router
 from app.provider_api import router as provider_router
@@ -19,7 +21,7 @@ app.add_middleware(CORSMiddleware,
 
 @app.get("/health")
 def health():
-    return {"status": "ok", "service": "agent-nexus", "phase": "2.7"}
+    return {"status": "ok", "service": "agent-nexus", "phase": "2.8"}
 
 @app.get("/v1/capabilities")
 def capabilities():
@@ -28,6 +30,8 @@ def capabilities():
 
 app.include_router(router)
 app.include_router(admin_router)
+app.include_router(governance_router)
+app.include_router(developer_router)
 app.include_router(admin_roles_router)
 
 app.include_router(provider_router)

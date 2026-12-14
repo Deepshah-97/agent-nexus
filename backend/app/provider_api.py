@@ -3,7 +3,10 @@ from fastapi import APIRouter, HTTPException, Response
 from pydantic import BaseModel, ConfigDict, SecretStr, field_validator
 from sqlalchemy.dialects.postgresql import insert
 from app.api import User, DB, membership
-from app.models import ProviderConnection
+from app.models import ProviderConnection,ProviderTest,Workspace
+from app.governance import lock_global,Limits
+from sqlalchemy import select,func
+from datetime import datetime,timedelta,timezone
 from app.providers import seal, unseal
 from app.adapters import adapter
 from typing import Literal
@@ -48,7 +51,16 @@ def test_connection(workspace_id: UUID, provider: Provider, user: User, db: DB):
     row = db.get(ProviderConnection, (workspace_id, provider))
     if row is None:
         raise HTTPException(404, "Provider credential not stored")
-    models = adapter(provider).models(unseal(workspace_id, provider, row.ciphertext))
+    limits=Limits.model_validate(lock_global(db).settings)
+    if not limits.provider_tests_allowed:
+        raise HTTPException(503,"Provider tests disabled")
+    db.scalar(select(Workspace).where(Workspace.id==workspace_id).with_for_update())
+    if db.scalar(select(func.count()).select_from(ProviderTest).where(ProviderTest.workspace_id==workspace_id,ProviderTest.created_at>=datetime.now(timezone.utc)-timedelta(minutes=1)))>=5:
+        raise HTTPException(429,"Provider test limit reached")
+    secret=unseal(workspace_id,provider,row.ciphertext)
+    db.add(ProviderTest(workspace_id=workspace_id))
+    db.commit()
+    models = adapter(provider).models(secret)
     return {"provider":provider, "verified":True, "models":models}
 
 @router.delete("/{provider}", status_code=204)

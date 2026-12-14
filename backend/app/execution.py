@@ -11,6 +11,8 @@ from app.models import Workspace, ProviderConnection, Execution
 from app.providers import unseal
 from app.core.config import get_settings
 from app.admin import current_policy, effective_model, service_id
+from app.governance import lock_global, Limits
+from app.models import SuspendedUser
 
 router = APIRouter(prefix="/v1/workspaces/{workspace_id}")
 
@@ -22,9 +24,17 @@ class RunInput(BaseModel):
 def execute(workspace_id: UUID, agent_id: UUID, data: RunInput, user: User, db: DB):
     if membership(db, workspace_id, user).role != "owner":
         raise HTTPException(403, "Owner access required")
+    return run_text(workspace_id,agent_id,data,user,db)
+
+def run_text(workspace_id,agent_id,data,user,db,developer=False):
+    if db.get(SuspendedUser,user):
+        raise HTTPException(403,"Account suspended")
     if not get_settings().execution_enabled:
         raise HTTPException(503, "Execution disabled")
-    # Serialize admission per workspace across backend processes.
+    global_limits=Limits.model_validate(lock_global(db).settings)
+    if not global_limits.execution_allowed or (developer and not global_limits.developer_api_allowed):
+        raise HTTPException(503,"Execution disabled by administrator")
+    # Serialize admission across platform and workspace.
     db.scalar(select(Workspace).where(Workspace.id == workspace_id).with_for_update())
     row = agent_row(db, workspace_id, agent_id)
     service = service_id(row.service)
@@ -35,6 +45,11 @@ def execute(workspace_id: UUID, agent_id: UUID, data: RunInput, user: User, db: 
         raise HTTPException(409, "Connect selected provider first")
     key = unseal(workspace_id, provider, connection.ciphertext)
     now = datetime.now(timezone.utc)
+    all_runs=select(func.count()).select_from(Execution)
+    workspace_runs=all_runs.where(Execution.workspace_id==workspace_id)
+    for query,rpm,daily,concurrent in ((all_runs,global_limits.platform_rpm,global_limits.platform_daily,global_limits.platform_concurrent),(workspace_runs,global_limits.workspace_rpm,global_limits.workspace_daily,global_limits.workspace_concurrent)):
+        if db.scalar(query.where(Execution.created_at>=now-timedelta(minutes=1)))>=rpm or db.scalar(query.where(Execution.created_at>=now-timedelta(days=1)))>=daily or db.scalar(query.where(Execution.status=="running",Execution.created_at>=now-timedelta(minutes=5)))>=concurrent:
+            raise HTTPException(429,"Global or workspace execution limit reached")
     recent = select(func.count()).select_from(Execution).where(Execution.workspace_id == workspace_id, Execution.service == service)
     if db.scalar(recent.where(Execution.created_at >= now-timedelta(minutes=1))) >= policy.rpm:
         raise HTTPException(429, "Service minute limit reached")
@@ -63,7 +78,7 @@ def execute(workspace_id: UUID, agent_id: UUID, data: RunInput, user: User, db: 
         saved.total_tokens = tokens
         db.commit()
     return {"execution_id":execution_id, "output":content, "total_tokens":tokens,
-            "mode":"text_playground", "provider":provider}
+            "mode":"developer_text" if developer else "text_playground", "provider":provider}
 
 @router.get("/executions")
 def history(workspace_id: UUID, user: User, db: DB, limit: int = Query(50, ge=1, le=100), offset: int = Query(0, ge=0)):

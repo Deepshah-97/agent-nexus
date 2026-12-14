@@ -97,3 +97,7 @@ Groq, Gemini (OpenAI-compatible endpoint), OpenAI text adapters and provider-spe
 ### Phase 2.7 delegated admin roles (initial slice)
 
 ADMIN_DELEGATION_ENABLED=false by default. The configured SUPER_ADMIN_USER_ID remains the only active administrator. When explicitly enabled server-side, only the super admin can grant/revoke admin (policy write), support or analyst (policy/audit read) roles by verified user UUID. Role changes are audited. Delegated users cannot grant roles, change the bootstrap super admin, or access workspace provider credentials. Role management UI added; authentication remains pending. Global policies, user suspension, feature flags, fallback/credential modes and full rollback are not implemented.
+
+### Phase 2.7–2.8 governance and developer API
+
+Platform-wide emergency stop, feature flags for developer execution and provider tests, global/workspace quotas, suspension and service-policy rollback APIs. Developer keys are agent-scoped, expire after 1–90 days, hashed at rest, shown once, revocable and rotatable. POST /v1/agents/{agent_id}/query uses the key owner's workspace BYOK credentials and the same execution limits as playground. Developer execution is off by default. No public widget keys. The backend remains undeployed; runtime DB privileges and live checks are mandatory before enabling public traffic.
