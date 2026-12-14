@@ -105,3 +105,7 @@ Platform-wide emergency stop, feature flags for developer execution and provider
 ### Phase 2.9 connected dashboard (initial integration)
 
 Set public VITE_API_URL, VITE_SUPABASE_URL and VITE_SUPABASE_PUBLISHABLE_KEY as local frontend environment variables or GitHub Actions repository variables. Never use a service-role key. Without all three values the original offline preview remains active. Connected mode includes email/password auth, in-memory sessions, workspace selection, server agent CRUD, approved model selection, BYOK management, developer key lifecycle, text playground, execution history and existing admin service/role controls. No local drafts are uploaded automatically. Global governance UI, rollback UI, password recovery, full branding parity and live deployment verification remain pending. Session is intentionally not persisted across reloads. Supabase email confirmation redirects must be configured for the Pages URL.
+
+### Phase 2.10 deployment preparation
+
+See [deployment runbook](docs/deployment.md). Added Dockerfile, runtime-role provisioning SQL, database readiness endpoint, bounded request buffering, global governance and rollback UI, password recovery flow. Actual migration, runtime role provisioning and hosting require owner-side setup. Execution stays disabled by default. No production deployment performed.

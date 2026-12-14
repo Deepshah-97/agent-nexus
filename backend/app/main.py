@@ -1,4 +1,8 @@
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
+from sqlalchemy import text
+from sqlalchemy.exc import SQLAlchemyError
+from app.core.db import engine
+from app.core.body_limit import BodyLimit
 from fastapi.middleware.cors import CORSMiddleware
 from app.core.config import get_settings
 from app.api import router
@@ -14,14 +18,15 @@ from fastapi.responses import JSONResponse
 settings = get_settings()
 app = FastAPI(title="AgentNexus API", version="0.1.0",
               description="Phase 2 foundation. No live agent execution is enabled.")
+app.add_middleware(BodyLimit)
 app.add_middleware(CORSMiddleware,
-    allow_origins=[settings.frontend_origin, settings.local_frontend_origin],
+    allow_origins=[settings.frontend_origin] + ([settings.local_frontend_origin] if settings.environment != "production" else []),
     allow_credentials=False, allow_methods=["GET", "POST", "PATCH", "PUT", "DELETE"],
     allow_headers=["Authorization", "Content-Type"])
 
 @app.get("/health")
 def health():
-    return {"status": "ok", "service": "agent-nexus", "phase": "2.8"}
+    return {"status": "ok", "service": "agent-nexus", "phase": "2.10"}
 
 @app.get("/v1/capabilities")
 def capabilities():
@@ -41,3 +46,13 @@ app.include_router(execution_router)
 async def validation_error(request, exc):
     # Never echo submitted input, including malformed credential fields.
     return JSONResponse(status_code=422, content={"detail":"Invalid request"})
+
+@app.get("/ready")
+def ready():
+    try:
+        with engine().connect() as connection:
+            connection.execute(text("SELECT 1 FROM nexus_global_policy LIMIT 1"))
+            connection.execute(text("SELECT 1 FROM nexus_platform_keys LIMIT 1"))
+        return {"status":"ready"}
+    except (SQLAlchemyError,HTTPException):
+        raise HTTPException(503,"Database not ready") from None

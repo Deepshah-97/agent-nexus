@@ -2,7 +2,7 @@
 
 Updated: 2026-12-13
 Branch: feat/phase2-platform-foundation
-Current phase: **Phase 2.9 — Connected dashboard (initial integration)**
+Current phase: **Phase 2.10 — Deployment preparation**
 
 Phase 1 Pages preview reported accessible by owner. Phase 2.1 adds FastAPI health and capability endpoints, environment settings, explicit CORS and backend CI. Supabase and Groq accounts are ready per owner; neither is connected. Phase 2.1 CI passed (49106447975). Phase 2.2 adds PostgreSQL migration, asymmetric Supabase JWT validation, workspace membership checks, draft CRUD and immutable version snapshots, with PostgreSQL CI and negative authorization tests. Phase 2.2 PostgreSQL migration and authorization CI passed (49106955303). Phase 2.3 adds encrypted workspace-bound Groq credentials, owner-only store/replace/test/delete, fixed HTTPS model-list endpoint, sanitized validation errors, and mocked provider tests. Phase 2.3 CI passed (49110764852). Phase 2.4 adds owner-only Groq text playground, durable metadata history, admission quotas (5/minute, 50/rolling day, one recent running execution), and mocked execution tests. Phase 2.4 CI passed (49111005889). Phase 2.5 adds server-authorized super-admin policies, audit history, approved model alternatives, per-service runtime limits and locked admin UI. New CI pending. Gemini/OpenAI adapters, full login UI and deployment pending; unsupported providers fail without fallback. Execution disabled by default; no live provider request made. Actual Supabase migration, least-privilege runtime database role, auth UI, production vault configuration and real Groq connectivity remain pending. See docs/platform-foundation.md for exact next tasks. No paid services or RecruitAI changes.
 
@@ -94,3 +94,6 @@ Prior Phase 2.6/2.7 backend CI passed (49114703135, 49114797284). Added global q
 
 ## Phase 2.9 handoff
 Phase 2.8 backend and frontend CI passed (49275874030, 49275874019). Added opt-in authenticated dashboard with Supabase SDK, in-memory sessions, workspace selection, persistent agent CRUD and approved model picker, BYOK operations, developer key lifecycle, text playground, execution metadata, session-based admin access and public build variables. Original local preview stays available when unconfigured. New frontend CI pending. Global governance and rollback UI, password reset, full editor parity, security hardening, production runtime role and actual hosting remain pending. No real credentials or deployment changes.
+
+## Phase 2.10 handoff
+Phase 2.9 frontend CI passed (49276444311). Added governance/rollback UI, recovery flow, policy refresh, 128 KiB body cap, readiness endpoint, Dockerfile, restricted runtime-role provisioning SQL and deployment runbook. New CI pending. Owner needs Supabase migration and runtime login setup, free backend host and public frontend variables. No live deployment, credentials or paid resources. Full editor parity and end-to-end QA remain open.

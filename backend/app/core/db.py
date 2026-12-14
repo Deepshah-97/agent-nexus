@@ -10,7 +10,7 @@ def engine():
     if not url.startswith("postgresql+psycopg://"):
         raise HTTPException(503, "Database not configured")
     return create_engine(url, pool_pre_ping=True, pool_size=3, max_overflow=2,
-                         connect_args={"connect_timeout": 5})
+                         hide_parameters=True, connect_args={"connect_timeout": 5})
 
 def session():
     with Session(engine()) as db:
